@@ -1,0 +1,9 @@
+# Build output (npm run build)
+dist/
+
+# Dependencies (the app itself has none; kept for tooling)
+node_modules/
+
+# Local logs and editor files
+*.log
+.DS_Store
