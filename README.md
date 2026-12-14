@@ -1,5 +1,10 @@
 # Robot Forge
 
+[![CI](https://github.com/flowinginthewind700/robot-forge/actions/workflows/ci.yml/badge.svg)](https://github.com/flowinginthewind700/robot-forge/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+**在线演示 / Live demo: <https://flowinginthewind700.github.io/robot-forge/>**
+
 一个可以本地构建、完全离线运行的机器人动作工作室（rebuild of the *Build Your Own Robot* studio，
 原站点 <https://canonmimic.github.io/build-your-own-robot/>）。选一台机器人、用滑杆改造它的身体，
 然后让它跳舞、走路、跳跃、做手势——动作既可以是预录制的回放，也可以是浏览器里实时跑
@@ -47,6 +52,11 @@ npm run test:all       # 以上全部
 ```
 
 两个测试都在 Node 里直接加载 `public/data/` 的运行时与数据，不需要浏览器。
+
+## CI/CD
+
+`.github/workflows/ci.yml`：推送到 `main` 或提 PR 时自动运行构建和全部测试；
+`main` 上测试通过后自动把 `dist/` 发布到 GitHub Pages（上面的在线演示地址）。
 
 ## 目录结构
 
@@ -101,3 +111,9 @@ scripts/
 
 本项目是对公开站点 *Build Your Own Robot*（canonmimic）的离线重建，用于本地学习与研究。
 机器人模型、动作数据与策略权重的版权归原作者所有；页面内保留了原站点的署名链接。
+
+## 许可
+
+- 应用源码（`src/` 手写代码与 `scripts/`）：[MIT](LICENSE)。
+- 第三方运行时、字体、机器人模型、动作数据与策略权重保留各自许可与版权，
+  详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
