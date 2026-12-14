@@ -4,6 +4,9 @@ This repository bundles third-party runtimes, fonts and data assets. They are
 **not** covered by the repository's MIT license; each keeps its own license
 and copyright.
 
+The MIT license ([LICENSE](LICENSE)) covers the application source code:
+the hand-written code in `src/` (everything except `src/vendor/`) and `scripts/`.
+
 | Asset | Location | License / rights |
 | --- | --- | --- |
 | MuJoCo 4.1.0 (WebAssembly build) | `public/data/mujoco.js`, `mujoco.wasm` | Apache-2.0, (c) DeepMind Technologies |
