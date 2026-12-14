@@ -26,19 +26,19 @@ document.addEventListener('click', function (e) {
     <canvas id="stage"></canvas>
     <div class="vignette"></div>
     <canvas class="trace" id="trace" hidden aria-label="Tracking error over the motion"></canvas>
-    <div class="loadchip" id="loadChip" hidden aria-live="off"><span id="loadChipText">Loading live simulation</span><b><i id="loadChipBar"></i></b><button class="chipgo" id="loadChipGo" type="button" hidden>Start now</button></div>
+    <div class="loadchip" id="loadChip" hidden aria-live="off"><span id="loadChipText">Loading live simulation</span><b><i id="loadChipBar"></i></b><button class="chipgo" id="loadChipGo" type="button" hidden data-i18n="chip.go">Start now</button></div>
     <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
-    <div class="livebadge" id="liveBadge" hidden title="Physics and the policy are being computed in this browser tab, nothing on a server"><i aria-hidden="true"></i><span id="liveBadgeText">Live simulation in your browser</span></div>
+    <div class="livebadge" id="liveBadge" hidden data-i18n-title="badge.title" title="Physics and the policy are being computed in this browser tab, nothing on a server"><i aria-hidden="true"></i><span id="liveBadgeText">Live simulation in your browser</span></div>
     <div class="boot" id="boot" hidden role="status" aria-live="polite">
       <div class="core">
         <h2 id="bootTitle">Loading the simulator</h2>
-        <p class="sub">Physics and the policy run on your own machine. Nothing is computed on a server.</p>
+        <p class="sub" data-i18n="boot.sub">Physics and the policy run on your own machine. Nothing is computed on a server.</p>
         <ol id="bootSteps">
-          <li data-step="sim"><i></i><span>Physics engine: MuJoCo, WebAssembly</span><em></em></li>
-          <li data-step="rt"><i></i><span>Neural network runtime</span><em></em></li>
-          <li data-step="pol"><i></i><span>Policy: one network for every robot</span><em></em></li>
-          <li data-step="compile"><i></i><span>Starting the engine and the policy</span><em></em></li>
-          <li data-step="robot"><i></i><span>Robot and its reference motions</span><em></em></li>
+          <li data-step="sim"><i></i><span data-i18n="boot.sim">Physics engine: MuJoCo, WebAssembly</span><em></em></li>
+          <li data-step="rt"><i></i><span data-i18n="boot.rt">Neural network runtime</span><em></em></li>
+          <li data-step="pol"><i></i><span data-i18n="boot.pol">Policy: one network for every robot</span><em></em></li>
+          <li data-step="compile"><i></i><span data-i18n="boot.compile">Starting the engine and the policy</span><em></em></li>
+          <li data-step="robot"><i></i><span data-i18n="boot.robot">Robot and its reference motions</span><em></em></li>
         </ol>
         <div class="bar" aria-hidden="true"><b id="bootProg"></b></div>
         <div class="pct"><span><strong id="bootPct">0</strong> %</span><span id="bootMb">0 MB</span></div>
@@ -47,25 +47,26 @@ document.addEventListener('click', function (e) {
   </section>
 
   <div class="ui top">
-    <a class="btn home" id="homeBtn" href="https://canonmimic.github.io/" target="_top" title="The CanonMimic project page"><span aria-hidden="true">&larr;</span> CanonMimic</a>
-    <h1>Build your own robot</h1>
-    <button class="btn robot" id="baseBtn" type="button" aria-haspopup="true" aria-expanded="false">Robot<b id="baseName"></b> &#9662;</button>
+    <a class="btn home" id="homeBtn" href="https://canonmimic.github.io/" target="_top" data-i18n-title="home.title" title="The CanonMimic project page"><span aria-hidden="true">&larr;</span> CanonMimic</a>
+    <h1 data-i18n="h1">Build your own robot</h1>
+    <button class="btn robot" id="baseBtn" type="button" aria-haspopup="true" aria-expanded="false"><span data-i18n="robot">Robot</span><b id="baseName"></b> &#9662;</button>
     <div class="presets" id="presets" aria-label="Starting points">
-      <span class="eyebrow"><span class="long">Start from a recipe</span><span class="short">Recipes</span></span>
-      <button class="btn recipe r0" id="resetBtn" type="button" title="The robot as its maker built it">Original robot</button>
-      <button class="btn recipe r1" type="button" data-preset="wide" title="Hips at the widest, long arms, shorter legs">Wide hips</button>
-      <button class="btn recipe r2" type="button" data-preset="long" title="Legs near the longest, thin">Long legs</button>
-      <button class="btn recipe r3" type="button" data-preset="stocky" title="Short legs and arms, wide hips, shoulders and feet, thick thighs">Stocky</button>
-      <button class="btn recipe r5" type="button" data-preset="hulk" title="Widest shoulders, long torso, every limb at its thickest. With Thick = heavy on, the thick limbs are heavy too">Hulk</button>
-      <button class="btn recipe r4" id="randomBtn" type="button" title="A random body drawn the way the training bodies were drawn: all 30 numbers together, with the laws (mass with leg length, torque with weight) and the correlations measured on the 15 training robots. Its masses are the drawn ones; with Thick = heavy on, only a limb you make thicker afterwards gains mass">Random</button>
+      <span class="eyebrow"><span class="long" data-i18n="presets.long">Start from a recipe</span><span class="short" data-i18n="presets.short">Recipes</span></span>
+      <button class="btn recipe r0" id="resetBtn" type="button" data-i18n="recipe.original" data-i18n-title="recipe.original.title" title="The robot as its maker built it">Original robot</button>
+      <button class="btn recipe r1" type="button" data-preset="wide" data-i18n="recipe.wide" data-i18n-title="recipe.wide.title" title="Hips at the widest, long arms, shorter legs">Wide hips</button>
+      <button class="btn recipe r2" type="button" data-preset="long" data-i18n="recipe.long" data-i18n-title="recipe.long.title" title="Legs near the longest, thin">Long legs</button>
+      <button class="btn recipe r3" type="button" data-preset="stocky" data-i18n="recipe.stocky" data-i18n-title="recipe.stocky.title" title="Short legs and arms, wide hips, shoulders and feet, thick thighs">Stocky</button>
+      <button class="btn recipe r5" type="button" data-preset="hulk" data-i18n="recipe.hulk" data-i18n-title="recipe.hulk.title" title="Widest shoulders, long torso, every limb at its thickest. With Thick = heavy on, the thick limbs are heavy too">Hulk</button>
+      <button class="btn recipe r4" id="randomBtn" type="button" data-i18n="recipe.random" data-i18n-title="recipe.random.title" title="A random body drawn the way the training bodies were drawn: all 30 numbers together, with the laws (mass with leg length, torque with weight) and the correlations measured on the 15 training robots. Its masses are the drawn ones; with Thick = heavy on, only a limb you make thicker afterwards gains mass">Random</button>
     </div>
     <span class="grow"></span>
-    <button class="btn guide" id="guideBtn" type="button" title="An 8-step tour of this page"><i aria-hidden="true">?</i>How to play</button>
-    <button class="btn small" id="skinBtn" type="button" title="Switch between the two looks of this page">Look: studio</button>
-    <button class="btn small" id="aboutBtn" type="button" title="What is real here"><span class="long">What is real here</span><span class="short">About</span></button>
+    <button class="btn guide" id="guideBtn" type="button" data-i18n-title="guide.title" title="An 8-step tour of this page"><i aria-hidden="true">?</i><span data-i18n="howto">How to play</span></button>
+    <button class="btn small" id="langBtn" type="button" title="Switch to Chinese">中文</button>
+    <button class="btn small" id="skinBtn" type="button" data-i18n-title="skin.title" title="Switch between the two looks of this page">Look: studio</button>
+    <button class="btn small" id="aboutBtn" type="button" data-i18n-title="about.title" title="What is real here"><span class="long" data-i18n="about.long">What is real here</span><span class="short" data-i18n="about.short">About</span></button>
   </div>
   <div class="ui pop card" id="basePop" hidden>
-    <div class="eyebrow">15 robots the policy was trained on</div>
+    <div class="eyebrow" data-i18n="basepop.eyebrow">15 robots the policy was trained on</div>
     <div class="bases" id="bases"></div>
   </div>
 
@@ -77,23 +78,23 @@ document.addEventListener('click', function (e) {
   <aside class="ui side card" aria-label="Sliders of the selected part">
     <div class="scroll">
       <div id="groups"></div>
-      <p class="key">The tick on a track marks the original robot. The ends of a track are the range the training bodies were drawn from.</p>
+      <p class="key" data-i18n="side.key">The tick on a track marks the original robot. The ends of a track are the range the training bodies were drawn from.</p>
     </div>
     <div class="sidefoot">
-      <button class="btn small" id="resetPart" type="button">Reset this part</button>
+      <button class="btn small" id="resetPart" type="button" data-i18n="resetPart">Reset this part</button>
     </div>
     <div class="tiles" id="tiles"></div>
   </aside>
 
   <div class="ui notice" id="notice" hidden>
     <p id="noticeText"></p>
-    <button class="btn small" id="noticeReset" type="button">Reset to the original robot and track</button>
+    <button class="btn small" id="noticeReset" type="button" data-i18n="notice.reset">Reset to the original robot and track</button>
   </div>
 
   <div class="ui dock card">
     <div class="motionrow">
-      <div class="mrow"><span class="eyebrow mlab">Kind</span><div class="cats" id="cats" aria-label="Kinds of motion"></div></div>
-      <div class="mrow"><span class="eyebrow mlab">Motion</span><div class="motions" id="motions" aria-label="Motions"></div></div>
+      <div class="mrow"><span class="eyebrow mlab" data-i18n="kind">Kind</span><div class="cats" id="cats" aria-label="Kinds of motion"></div></div>
+      <div class="mrow"><span class="eyebrow mlab" data-i18n="motion">Motion</span><div class="motions" id="motions" aria-label="Motions"></div></div>
     </div>
     <div class="bar">
       <button class="btn go cta" id="liveBtn" type="button" hidden>Launch live simulation</button>
@@ -103,38 +104,38 @@ document.addEventListener('click', function (e) {
       <span class="time" id="time">0.00 / 0.00 s</span>
       <button class="btn small" id="speedBtn" type="button">1x</button>
       <button class="btn small" id="massBtn" type="button" aria-pressed="false">Show mass</button>
-      <button class="btn small" id="heavyBtn" type="button" aria-pressed="true" title="On (the default): a limb w times as thick as the real robot's is up to w squared times as heavy, the torso and feet keep their mass, and the hip and knee torque limits rise with the body weight as in the body generator. Off: a thicker limb is drawn thicker and has thicker collision shapes, its mass stays (the rule the body generator uses). On, same motors: as heavy, but the torque limits stay where they were, so the body is heavier for its strength. Every number stays inside the range the training bodies were drawn from: one that would leave it is held at its edge, and then the torso and feet, or the torque limits, change a little too. A Random body keeps its drawn masses: only a limb made thicker afterwards gains mass. Click: on, off, on with the same motors.">Thick = heavy: on</button>
-      <button class="btn small" id="avoidBtn" type="button" aria-pressed="true" title="On a changed body the reference motion is refitted in this tab. On: the arms are kept 3 cm clear of the legs, hips and torso (arms that are longer than the original robot's would otherwise be asked to go through them). Off: no such margin.">Arms clear: on</button>
-      <button class="btn small" id="smoothBtn" type="button" aria-pressed="true" title="Draw the pose between two simulation steps (the simulation runs 50 times a second, a screen refreshes 60 or 120 times). Off: every step drawn as it comes.">Smooth: on</button>
-      <button class="btn small" id="monBtn" type="button" aria-pressed="false" title="In live simulation: the reference motion as a translucent blue robot, and the tracking error over time">Monitor</button>
-      <button class="btn small" id="exportBtn" type="button" aria-haspopup="true" aria-expanded="false">Export</button>
+      <button class="btn small" id="heavyBtn" type="button" aria-pressed="true" data-i18n-title="heavy.title" title="On (the default): a limb w times as thick as the real robot's is up to w squared times as heavy, the torso and feet keep their mass, and the hip and knee torque limits rise with the body weight as in the body generator. Off: a thicker limb is drawn thicker and has thicker collision shapes, its mass stays (the rule the body generator uses). On, same motors: as heavy, but the torque limits stay where they were, so the body is heavier for its strength. Every number stays inside the range the training bodies were drawn from: one that would leave it is held at its edge, and then the torso and feet, or the torque limits, change a little too. A Random body keeps its drawn masses: only a limb made thicker afterwards gains mass. Click: on, off, on with the same motors.">Thick = heavy: on</button>
+      <button class="btn small" id="avoidBtn" type="button" aria-pressed="true" data-i18n-title="avoid.title" title="On a changed body the reference motion is refitted in this tab. On: the arms are kept 3 cm clear of the legs, hips and torso (arms that are longer than the original robot's would otherwise be asked to go through them). Off: no such margin.">Arms clear: on</button>
+      <button class="btn small" id="smoothBtn" type="button" aria-pressed="true" data-i18n-title="smooth.title" title="Draw the pose between two simulation steps (the simulation runs 50 times a second, a screen refreshes 60 or 120 times). Off: every step drawn as it comes.">Smooth: on</button>
+      <button class="btn small" id="monBtn" type="button" aria-pressed="false" data-i18n-title="monitor.title" title="In live simulation: the reference motion as a translucent blue robot, and the tracking error over time">Monitor</button>
+      <button class="btn small" id="exportBtn" type="button" aria-haspopup="true" aria-expanded="false" data-i18n="btn.export">Export</button>
     </div>
     <div class="card exportpop" id="exportPop" hidden>
-      <div class="eyebrow">Export motion</div>
-      <button class="btn small" type="button" data-export="one:json">Selected motion &middot; JSON</button>
-      <button class="btn small" type="button" data-export="one:csv">Selected motion &middot; CSV</button>
-      <button class="btn small" type="button" data-export="all:json">All motions &middot; JSON</button>
-      <button class="btn small" type="button" data-export="all:csv">All motions &middot; CSV</button>
+      <div class="eyebrow" data-i18n="export.eyebrow">Export motion</div>
+      <button class="btn small" type="button" data-export="one:json" data-i18n="export.oneJson">Selected motion &middot; JSON</button>
+      <button class="btn small" type="button" data-export="one:csv" data-i18n="export.oneCsv">Selected motion &middot; CSV</button>
+      <button class="btn small" type="button" data-export="all:json" data-i18n="export.allJson">All motions &middot; JSON</button>
+      <button class="btn small" type="button" data-export="all:csv" data-i18n="export.allCsv">All motions &middot; CSV</button>
       <div id="exportNote"></div>
     </div>
   </div>
 
   <dialog id="about" aria-labelledby="aboutTitle">
-    <div class="head"><h2 id="aboutTitle">What is real here</h2><button class="btn small" id="aboutClose" type="button">Close</button></div>
+    <div class="head"><h2 id="aboutTitle" data-i18n="about.h2">What is real here</h2><button class="btn small" id="aboutClose" type="button" data-i18n="about.close">Close</button></div>
     <div class="body">
-      <p>A single motion policy drives all 15 humanoid robots in the picker. Every slider stays inside the range of bodies the policy trained on, so you can reshape proportions, mass and motors and still watch it try to follow a motion.</p>
-      <p><b>Live or recorded.</b> Live simulation steps MuJoCo physics and an ONNX policy network in this tab at 50 control steps per second; no server is involved. Recorded playback streams poses from a simulation that was run ahead of time on a GPU. Clips run to their end even when the robot falls, and the motion list was curated from those results.</p>
-      <p><b>The mark next to a motion.</b> Each dot reports how the policy did on the untouched robot under the SuperMimic pass rule: pelvis height within 25 cm of the reference and body tilt close to the reference's. Round means pass, square means fail.</p>
-      <p><b>What the sliders do.</b> Mass and motor changes apply to the simulated body while the policy keeps running. Geometry changes rebuild the body with the generator's stretching rule and restart the clip. Either way the policy's body-description table is recomputed here from the new values, each entry being the robot's own value times your ratio. Feet, hands and the joint layout are left as the maker designed them.</p>
-      <p><b>Sliders that move together.</b> Some quantities are tied by fitted laws from the body generator, and this page honours them: changing leg length also shifts torso height, upper-arm length, foot length, total mass, and the hip and knee torque limits.</p>
-      <p><b>The reference for changed proportions.</b> When the body changes, its reference motion is refitted here by inverse kinematics, with foot targets scaled by the leg-length ratio. That is a local approximation, not the GPU retargeting from human motion the training bodies received, and pass/fail on an edited body is judged against this local reference.</p>
-      <p><b>The monitor.</b> Monitor overlays the reference pose as a translucent blue robot and charts the tracking error while the clip plays.</p>
+      <p data-i18n="about.p1">A single motion policy drives all 15 humanoid robots in the picker. Every slider stays inside the range of bodies the policy trained on, so you can reshape proportions, mass and motors and still watch it try to follow a motion.</p>
+      <p data-i18n="about.p2"><b>Live or recorded.</b> Live simulation steps MuJoCo physics and an ONNX policy network in this tab at 50 control steps per second; no server is involved. Recorded playback streams poses from a simulation that was run ahead of time on a GPU. Clips run to their end even when the robot falls, and the motion list was curated from those results.</p>
+      <p data-i18n="about.p3"><b>The mark next to a motion.</b> Each dot reports how the policy did on the untouched robot under the SuperMimic pass rule: pelvis height within 25 cm of the reference and body tilt close to the reference's. Round means pass, square means fail.</p>
+      <p data-i18n="about.p4"><b>What the sliders do.</b> Mass and motor changes apply to the simulated body while the policy keeps running. Geometry changes rebuild the body with the generator's stretching rule and restart the clip. Either way the policy's body-description table is recomputed here from the new values, each entry being the robot's own value times your ratio. Feet, hands and the joint layout are left as the maker designed them.</p>
+      <p data-i18n="about.p5"><b>Sliders that move together.</b> Some quantities are tied by fitted laws from the body generator, and this page honours them: changing leg length also shifts torso height, upper-arm length, foot length, total mass, and the hip and knee torque limits.</p>
+      <p data-i18n="about.p6"><b>The reference for changed proportions.</b> When the body changes, its reference motion is refitted here by inverse kinematics, with foot targets scaled by the leg-length ratio. That is a local approximation, not the GPU retargeting from human motion the training bodies received, and pass/fail on an edited body is judged against this local reference.</p>
+      <p data-i18n="about.p7"><b>The monitor.</b> Monitor overlays the reference pose as a translucent blue robot and charts the tracking error while the clip plays.</p>
       <p id="rangeNote"></p>
-      <p>Reference motions come from the BONES-SEED dataset. <a href="https://bones.studio/" target="_blank" rel="noopener">Motion Data by Bones Studio</a>. Physics by <a href="https://mujoco.org/" target="_blank" rel="noopener">MuJoCo</a>.</p>
+      <p data-i18n="about.credits">Reference motions come from the BONES-SEED dataset. <a href="https://bones.studio/" target="_blank" rel="noopener">Motion Data by Bones Studio</a>. Physics by <a href="https://mujoco.org/" target="_blank" rel="noopener">MuJoCo</a>.</p>
     </div>
   </dialog>
 </div>
-<button class="totop" id="topBtn" type="button" title="Back to the top" hidden><span aria-hidden="true">&uarr;</span> Top</button>
+<button class="totop" id="topBtn" type="button" data-i18n-title="top.title" title="Back to the top" hidden><span aria-hidden="true">&uarr;</span> <span data-i18n="top.label">Top</span></button>
 <div class="tour" id="tour" hidden>
   <div class="tour-dim" id="tourD0"></div><div class="tour-dim" id="tourD1"></div><div class="tour-dim" id="tourD2"></div><div class="tour-dim" id="tourD3"></div>
   <div class="tour-spot" id="tourSpot"></div>
@@ -143,7 +144,7 @@ document.addEventListener('click', function (e) {
     <h3 id="tourTitle"></h3>
     <p id="tourText"></p>
     <div class="tour-load" id="tourLoad" hidden></div>
-    <div class="tour-nav"><button class="btn small" id="tourSkip" type="button">Skip</button><span class="grow"></span><button class="btn small" id="tourBack" type="button">Back</button><button class="btn go small" id="tourNext" type="button">Next</button></div>
+    <div class="tour-nav"><button class="btn small" id="tourSkip" type="button" data-i18n="tour.skip">Skip</button><span class="grow"></span><button class="btn small" id="tourBack" type="button" data-i18n="tour.back">Back</button><button class="btn go small" id="tourNext" type="button">Next</button></div>
   </div>
 </div>
 <script type="module" src="main.js"></script>

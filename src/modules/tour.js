@@ -2,6 +2,8 @@
 // loading banners on the stage's ceiling and the back-to-top button.
 // ctx: { S, SOFT, reduce, recOf, softGo, readyTick }
 
+import { t as tr, onLang } from './i18n.js';
+
 const $ = (id) => document.getElementById(id);
 
 const TOUR = [
@@ -41,8 +43,8 @@ export function makeTour(ctx) {
     const e = $('tourLoad');
     let t = '';
     if (SOFT && !S.softDone) {
-      if (S.live.loading) t = 'Loading live simulation in the background · ' + (S.loadPct || 0) + ' %';
-      else if (S.liveReady === S.base) t = 'Live simulation ready: it starts when you finish';
+      if (S.live.loading) t = tr('tour.load.bg', 'Loading live simulation in the background · {p} %', { p: S.loadPct || 0 });
+      else if (S.liveReady === S.base) t = tr('tour.load.ready', 'Live simulation ready: it starts when you finish');
     }
     if (e.textContent !== t) e.textContent = t;
     e.hidden = !t;
@@ -94,6 +96,7 @@ export function makeTour(ctx) {
     },
     show() {
       const s = this.steps[this.i];
+      const pre = (this.steps === TOUR3 ? 'tour3.' : 'tour8.') + this.i;
       if (SPLIT && s.tab) setTab(s.tab);
       let el = null;
       for (const q of (s.el ? s.el.split('|') : [])) {
@@ -102,10 +105,10 @@ export function makeTour(ctx) {
       }
       this.el = el;
       $('tourStep').textContent = (this.i + 1) + ' / ' + this.steps.length;
-      $('tourTitle').textContent = s.t;
-      $('tourText').textContent = s.p;
+      $('tourTitle').textContent = tr(pre + '.t', s.t);
+      $('tourText').textContent = tr(pre + '.p', s.p);
       $('tourBack').hidden = this.i === 0;
-      $('tourNext').textContent = this.i === this.steps.length - 1 ? 'Start playing' : 'Next';
+      $('tourNext').textContent = this.i === this.steps.length - 1 ? tr('tour.start', 'Start playing') : tr('tour.next', 'Next');
       if (el) showEl(el);
       this.place();
       $('tourNext').focus({ preventScroll: true });
@@ -138,6 +141,8 @@ export function makeTour(ctx) {
       tip.style.top = Math.round(Math.max(12, top)) + 'px';
     }
   };
+
+  onLang(() => { if (Tour.on) Tour.show(); });
 
   function tourMaybe() {
     const q = location.search;

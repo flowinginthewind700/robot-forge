@@ -7,6 +7,8 @@ import { Stage } from './modules/scene.js';
 import { LiveEngine, ratios } from './modules/engine.js';
 import { wireExportUI } from './modules/export.js';
 import { makeTour } from './modules/tour.js';
+// tr (not t): several functions here use t for the body targets.
+import { t as tr, getLang, setLang, onLang, applyStatic, motionLabel, motionTag, sliderLabel, catLabel, partLabel, partHint } from './modules/i18n.js';
 
 const $ = (id) => document.getElementById(id);
 const fmt = (x, d) => x.toFixed(d);
@@ -146,7 +148,7 @@ function readout(s, t) {
     case 'foot_m': return [t.foot, fmt(t.foot, 3) + ' m'];
     case 'exp_m': return [Math.exp(v), fmt(Math.exp(v), 3) + ' m'];
     case 'mass_kg': return [t.mass, fmt(t.mass, 1) + ' kg'];
-    case 'exp_ratio': return [Math.exp(v), fmt(100 * Math.exp(v), 1) + ' % of torso'];
+    case 'exp_ratio': return [Math.exp(v), fmt(100 * Math.exp(v), 1) + tr('unit.ofTorso', ' % of torso')];
     case 'torque_hip_nm': return [t.torque_hip, fmt(t.torque_hip, 0) + ' N m'];
     case 'torque_knee_nm': return [t.torque_knee, fmt(t.torque_knee, 0) + ' N m'];
     case 'exp_nm': return [Math.exp(v), fmt(Math.exp(v), 0) + ' N m'];
@@ -168,9 +170,10 @@ function refreshBody() {
   S.scales = real ? null : Core.bodyScales(S.model, S.rr);
   const shapeKey = S.base + '|' + S.mode + '|' + S.cfg.sliders.filter((x) => x.group === 'geometry').map((x) => S.coords[x.id].toFixed(5)).join(',');
   if (shapeKey !== S.shapeKey) { S.shapeKey = shapeKey; stage.scheduleSkin(); }
-  const tiles = [['Leg length', fmt(t.leg, 3) + ' m'], ['Total mass', fmt(t.mass, 1) + ' kg'],
-                 ['Hip torque limit', fmt(t.torque_hip, 0) + ' N m'], ['Knee torque limit', fmt(t.torque_knee, 0) + ' N m']];
-  $('tiles').title = 'Hip torque limit / (weight x leg length): ' + fmt(t.torque_hip / (t.mass * 9.81 * t.leg), 2) + ' on this body, ' + fmt(t0.torque_hip / (t0.mass * 9.81 * t0.leg), 2) + ' on the original robot';
+  const tiles = [[tr('tile.leg', 'Leg length'), fmt(t.leg, 3) + ' m'], [tr('tile.mass', 'Total mass'), fmt(t.mass, 1) + ' kg'],
+                 [tr('tile.hipTorque', 'Hip torque limit'), fmt(t.torque_hip, 0) + ' N m'], [tr('tile.kneeTorque', 'Knee torque limit'), fmt(t.torque_knee, 0) + ' N m']];
+  $('tiles').title = tr('tiles.title', 'Hip torque limit / (weight x leg length): {a} on this body, {b} on the original robot',
+    { a: fmt(t.torque_hip / (t.mass * 9.81 * t.leg), 2), b: fmt(t0.torque_hip / (t0.mass * 9.81 * t0.leg), 2) });
   $('tiles').innerHTML = tiles.map((x) => '<div class="tile"><b>' + x[1] + '</b><span>' + x[0] + '</span></div>').join('');
   const changed = {};
   S.cfg.sliders.forEach((s) => {
@@ -178,31 +181,31 @@ function refreshBody() {
     const moved = Math.abs(S.coords[s.id] - S.cfg.base_coords[S.base][s.id]) > 1e-9;
     if (moved) changed[S.partOf[s.id]] = (changed[S.partOf[s.id]] || 0) + 1;
     row.className = 'row' + (Math.abs(pct) > 0.05 ? ' changed' : '');
-    $('val_' + s.id).innerHTML = r[1] + '<i>' + (Math.abs(pct) < 0.05 ? 'original' : (pct > 0 ? '+' : '') + fmt(pct, 0) + ' %') + '</i>';
+    $('val_' + s.id).innerHTML = r[1] + '<i>' + (Math.abs(pct) < 0.05 ? tr('val.original', 'original') : (pct > 0 ? '+' : '') + fmt(pct, 0) + ' %') + '</i>';
   });
   PARTS.forEach((p) => {
     const n = changed[p.id] || 0, e = $('cnt_' + p.id);
-    e.textContent = n ? n + ' changed' : p.list.length + (p.list.length === 1 ? ' slider' : ' sliders');
+    e.textContent = n ? tr('cnt.changed', '{n} changed', { n }) : tr('cnt.sliders', p.list.length + (p.list.length === 1 ? ' slider' : ' sliders'), { n: p.list.length });
     e.parentNode.parentNode.classList.toggle('moved', n > 0);
   });
   // Status pills: what body is shown, and what kind of picture it is.
   const row = (a) => '<div class="srow">' + a.join('') + '</div>';
   const r1 = [], r2 = [], r3 = [];
   r1.push('<span class="pill">' + S.base + '</span>');
-  if (real) r1.push('<span class="pill">Original robot</span>');
-  else if (liveCan()) r1.push('<span class="pill good">Your body: runs live</span>');
-  else if (!hasLive()) r3.push('<span class="pill warn">Changed body: shape preview only, live simulation is not prepared for this robot</span>');
-  else r3.push('<span class="pill warn">Changed proportions: shape preview only on this robot</span>');
-  if (!real && !liveCan()) r1.push('<span class="pill">Your body</span>');
+  if (real) r1.push('<span class="pill">' + tr('pill.original', 'Original robot') + '</span>');
+  else if (liveCan()) r1.push('<span class="pill good">' + tr('pill.yoursLive', 'Your body: runs live') + '</span>');
+  else if (!hasLive()) r3.push('<span class="pill warn">' + tr('pill.noLive', 'Changed body: shape preview only, live simulation is not prepared for this robot') + '</span>');
+  else r3.push('<span class="pill warn">' + tr('pill.geomPreview', 'Changed proportions: shape preview only on this robot') + '</span>');
+  if (!real && !liveCan()) r1.push('<span class="pill">' + tr('pill.yours', 'Your body') + '</span>');
   if (S.mode === 'track') {
     const res = resOf(S.motion) || [0, 0];
-    r2.push('<span class="pill rec">Recorded simulation, 50 Hz</span>');
-    r2.push('<span class="pill ' + (res[0] ? 'good' : 'bad') + '">Tracking: ' + (res[0] ? 'pass' : 'fail') + '</span>');
+    r2.push('<span class="pill rec">' + tr('pill.rec', 'Recorded simulation, 50 Hz') + '</span>');
+    r2.push('<span class="pill ' + (res[0] ? 'good' : 'bad') + '">' + tr('pill.tracking', 'Tracking: {v}', { v: res[0] ? tr('pass', 'pass') : tr('fail', 'fail') }) + '</span>');
   } else if (S.mode === 'live' && !S.live.editing) {
-    r2.push('<span class="pill sim" id="livePill">Live: simulated in this tab</span>');
-    r3.push('<span class="pill" id="liveHud">starting</span>');
+    r2.push('<span class="pill sim" id="livePill">' + tr('pill.live', 'Live: simulated in this tab') + '</span>');
+    r3.push('<span class="pill" id="liveHud">' + tr('pill.starting', 'starting') + '</span>');
   } else {
-    r2.push('<span class="pill pre">Shape preview' + (S.mode === 'live' ? ': let go to simulate' : ': not simulated') + '</span>');
+    r2.push('<span class="pill pre">' + (S.mode === 'live' ? tr('pill.previewLetGo', 'Shape preview: let go to simulate') : tr('pill.previewOnly', 'Shape preview: not simulated')) + '</span>');
   }
   const st = [row(r1), row(r2)];
   if (r3.length) st.push(row(r3));
@@ -260,7 +263,7 @@ function drawFrame() {
   stage.applyPose(Core.fk(S.model, q, null), null, S.rr);
   $('scrub').max = clip.n - 1;
   $('scrub').value = Math.floor(S.frame);
-  $('time').textContent = fmt(S.frame / S.roll.fps, 2) + ' / ' + fmt((clip.n - 1) / S.roll.fps, 2) + ' s';
+  $('time').textContent = fmt(S.frame / S.roll.fps, 2) + ' / ' + fmt((clip.n - 1) / S.roll.fps, 2) + tr('unit.s', ' s');
 }
 
 function redraw() {
@@ -285,17 +288,56 @@ function selectPart(id) {
 function setMassView(on) {
   S.showMass = on;
   $('massBtn').setAttribute('aria-pressed', on ? 'true' : 'false');
-  $('massBtn').textContent = on ? 'Hide mass' : 'Show mass';
+  $('massBtn').textContent = on ? tr('btn.mass.hide', 'Hide mass') : tr('btn.mass.show', 'Show mass');
   stage.setMassView(on);
 }
 
 function setMonitor(on) {
   S.monitor = on;
   $('monBtn').setAttribute('aria-pressed', on ? 'true' : 'false');
-  $('monBtn').textContent = on ? 'Hide monitor' : 'Monitor';
+  $('monBtn').textContent = on ? tr('btn.mon.hide', 'Hide monitor') : tr('btn.mon.show', 'Monitor');
   $('trace').hidden = !(on && S.mode === 'live');
   if (stage.ghost && !on) stage.ghost.visible = false;
 }
+
+// Look and toggle labels: module level so a language switch can refresh them.
+function setSkin(k) {
+  document.documentElement.setAttribute('data-skin', k);
+  $('skinBtn').textContent = tr('btn.skin', 'Look: {v}', { v: tr('skin.' + k, k) });
+}
+function setSmooth(on) {
+  S.smooth = on;
+  $('smoothBtn').textContent = tr('btn.smooth', 'Smooth: {v}', { v: on ? tr('on', 'on') : tr('off', 'off') });
+  $('smoothBtn').setAttribute('aria-pressed', on ? 'true' : 'false');
+}
+function setAvoid(on) {
+  S.avoid = on;
+  $('avoidBtn').textContent = tr('btn.avoid', 'Arms clear: {v}', { v: on ? tr('on', 'on') : tr('off', 'off') });
+  $('avoidBtn').setAttribute('aria-pressed', on ? 'true' : 'false');
+}
+function setHeavy(v) {
+  S.heavy = v;
+  $('heavyBtn').textContent = tr('btn.heavy', 'Thick = heavy: {v}', { v: [tr('btn.heavy.off', 'off'), tr('btn.heavy.on', 'on'), tr('btn.heavy.same', 'on, same motors')][v] });
+  $('heavyBtn').setAttribute('aria-pressed', v ? 'true' : 'false');
+}
+
+// Render-only paths (listeners live on the containers and survive innerHTML
+// replacement), so a language switch can redraw without wiring twice.
+function renderParts() {
+  $('parts').innerHTML = PARTS.map((p) =>
+    '<button class="part" type="button" data-part="' + p.id + '" aria-pressed="' + (p.id === S.part ? 'true' : 'false') + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + p.icon + '"/></svg><div><span>' + partLabel(p) + '</span><small id="cnt_' + p.id + '"></small></div></button>').join('');
+}
+
+function renderGroups() {
+  $('groups').innerHTML = PARTS.map((p) => {
+    const rows = p.list.map((s) =>
+      '<div class="row" id="row_' + s.id + '"><div class="top2"><label for="sl_' + s.id + '">' + sliderLabel(s) + '</label><span class="val" id="val_' + s.id + '"></span></div>' +
+      '<div class="track"><span class="tick" id="tick_' + s.id + '" title="' + tr('tick.title', 'the original robot') + '"></span><input type="range" id="sl_' + s.id + '" min="0" max="1000" step="1" data-slider="' + s.id + '"></div></div>').join('');
+    return '<section class="partcard" data-part="' + p.id + '"' + (p.id === S.part ? '' : ' hidden') + '><header><div class="eyebrow">' + tr('part.eyebrow', 'Body part') + '</div><h2>' + partLabel(p) + '</h2><p class="hint">' + partHint(p) + '</p></header>' + rows + '</section>';
+  }).join('');
+}
+
+const rangeNoteText = () => tr('rangeNote', 'Slider ranges. Each slider covers the average of the 15 training robots plus or minus three standard deviations of that quantity. The training bodies varied together, so a single slider moved on its own still gives a body inside the range, but not one the policy has seen.');
 
 // Recompute the warped shells of a changed body (once per change, not per frame).
 function reskin() {
@@ -356,18 +398,12 @@ function buildControls() {
     home = home || PARTS[0];
     home.list.push(sl); S.partOf[sl.id] = home.id;
   });
-  $('parts').innerHTML = PARTS.map((p) =>
-    '<button class="part" type="button" data-part="' + p.id + '" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + p.icon + '"/></svg><div><span>' + p.label + '</span><small id="cnt_' + p.id + '"></small></div></button>').join('');
+  renderParts();
   $('parts').addEventListener('click', (e) => {
     const el = e.target.closest && e.target.closest('[data-part]');
     if (el) selectPart(el.getAttribute('data-part'));
   });
-  $('groups').innerHTML = PARTS.map((p) => {
-    const rows = p.list.map((s) =>
-      '<div class="row" id="row_' + s.id + '"><div class="top2"><label for="sl_' + s.id + '">' + s.label + '</label><span class="val" id="val_' + s.id + '"></span></div>' +
-      '<div class="track"><span class="tick" id="tick_' + s.id + '" title="the original robot"></span><input type="range" id="sl_' + s.id + '" min="0" max="1000" step="1" data-slider="' + s.id + '"></div></div>').join('');
-    return '<section class="partcard" data-part="' + p.id + '" hidden><header><div class="eyebrow">Body part</div><h2>' + p.label + '</h2><p class="hint">' + p.hint + '</p></header>' + rows + '</section>';
-  }).join('');
+  renderGroups();
   const bodyChanged = () => { if (S.mode === 'live' && liveCan()) liveEdit(0); else toPreview(); };
   $('presets').addEventListener('click', (e) => {
     const k = e.target.getAttribute && e.target.getAttribute('data-preset'), set = k && PRESETS[k];
@@ -396,7 +432,6 @@ function buildControls() {
   });
   $('aboutBtn').addEventListener('click', () => { const d = $('about'); if (d.showModal) d.showModal(); else d.setAttribute('open', ''); });
   $('aboutClose').addEventListener('click', () => { const d = $('about'); if (d.close) d.close(); else d.removeAttribute('open'); });
-  const setSkin = (k) => { document.documentElement.setAttribute('data-skin', k); $('skinBtn').textContent = 'Look: ' + k; };
   $('skinBtn').addEventListener('click', () => setSkin(document.documentElement.getAttribute('data-skin') === 'arcade' ? 'studio' : 'arcade'));
   if (/[?&]skin=arcade/.test(location.search)) setSkin('arcade');
   $('groups').addEventListener('input', (e) => {
@@ -420,11 +455,8 @@ function buildControls() {
   });
   $('massBtn').addEventListener('click', () => { S.autoMass = false; setMassView(!S.showMass); redraw(); });
   $('monBtn').addEventListener('click', () => { setMonitor(!S.monitor); redraw(); });
-  const setSmooth = (on) => { S.smooth = on; $('smoothBtn').textContent = 'Smooth: ' + (on ? 'on' : 'off'); $('smoothBtn').setAttribute('aria-pressed', on ? 'true' : 'false'); };
   setSmooth(S.smooth);
-  const setAvoid = (on) => { S.avoid = on; $('avoidBtn').textContent = 'Arms clear: ' + (on ? 'on' : 'off'); $('avoidBtn').setAttribute('aria-pressed', on ? 'true' : 'false'); };
   setAvoid(S.avoid);
-  const setHeavy = (v) => { S.heavy = v; $('heavyBtn').textContent = 'Thick = heavy: ' + ['off', 'on', 'on, same motors'][v]; $('heavyBtn').setAttribute('aria-pressed', v ? 'true' : 'false'); };
   setHeavy(S.heavy);
   // on -> off -> on, same motors -> on: from the default one click turns it off
   $('heavyBtn').addEventListener('click', () => { setHeavy([2, 0, 1][S.heavy]); refreshBody(); if (!isReal()) bodyChanged(); });
@@ -463,7 +495,7 @@ function buildControls() {
       if (S.mode === 'track' || S.mode === 'live') setPlaying(!S.playing); else startTrack();
     }
   });
-  $('rangeNote').textContent = 'Slider ranges. Each slider covers the average of the 15 training robots plus or minus three standard deviations of that quantity. The training bodies varied together, so a single slider moved on its own still gives a body inside the range, but not one the policy has seen.';
+  $('rangeNote').textContent = rangeNoteText();
   wireExportUI(exportCtx);
 }
 
@@ -512,13 +544,13 @@ function drawMotions() {
   const here = motionsHere().slice().sort((x, y) => rank(x) - rank(y));
   const kinds = CATS.map((c) => [c[0], c[1]]).concat([['more', 'More']]).filter((c) => here.some((m) => catOf(m.id) === c[0]));
   if (!S.cat || !kinds.some((c) => c[0] === S.cat) || S.catFor !== S.motion) { S.cat = catOf(S.motion); S.catFor = S.motion; }
-  $('cats').innerHTML = kinds.map((c) => '<button class="cat" type="button" data-cat="' + c[0] + '" aria-pressed="' + (c[0] === S.cat ? 'true' : 'false') + '">' + c[1] + '</button>').join('');
+  $('cats').innerHTML = kinds.map((c) => '<button class="cat" type="button" data-cat="' + c[0] + '" aria-pressed="' + (c[0] === S.cat ? 'true' : 'false') + '">' + catLabel(c[0], c[1]) + '</button>').join('');
   // Every motion of this robot is offered; the ones of other kinds are hidden.
   $('motions').innerHTML = here.map((m) => {
     const r = resOf(m.id);
-    const head = '<button class="motion" type="button" data-motion="' + m.id + '" aria-pressed="' + (m.id === S.motion ? 'true' : 'false') + '"' + (catOf(m.id) === S.cat ? '' : ' hidden') + '><span class="name">' + m.label + '</span>';
-    if (!r) return head + '<span class="tagline">' + (m.tag || 'live only') + '</span></button>';
-    return head + '<span class="dots"><span class="dot' + (r[0] ? '' : ' fail') + '" title="tracking: ' + (r[0] ? 'pass' : 'fail') + '"></span></span></button>';
+    const head = '<button class="motion" type="button" data-motion="' + m.id + '" aria-pressed="' + (m.id === S.motion ? 'true' : 'false') + '"' + (catOf(m.id) === S.cat ? '' : ' hidden') + '><span class="name">' + motionLabel(m) + '</span>';
+    if (!r) return head + '<span class="tagline">' + motionTag(m) + '</span></button>';
+    return head + '<span class="dots"><span class="dot' + (r[0] ? '' : ' fail') + '" title="' + (r[0] ? tr('dot.pass', 'tracking: pass') : tr('dot.fail', 'tracking: fail')) + '"></span></span></button>';
   }).join('');
 }
 
@@ -538,14 +570,14 @@ function resetBody() {
 
 function setPlaying(on) {
   S.playing = on;
-  $('playBtn').textContent = on ? 'Pause' : 'Play';
+  $('playBtn').textContent = on ? tr('btn.pause', 'Pause') : tr('btn.play', 'Play');
 }
 
 function toPreview() {
   S.mode = 'preview';
   setPlaying(false);
   $('notice').hidden = true;
-  $('time').textContent = 'standing pose';
+  $('time').textContent = tr('time.standing', 'standing pose');
   refreshBody();
   drawPreview();
 }
@@ -556,7 +588,7 @@ function liveEdit(wait) {
   const L = S.live;
   L.pendingBody = true; L.editing = true; L.editUntil = performance.now() + wait;
   refreshBody();
-  $('time').textContent = 'standing pose';
+  $('time').textContent = tr('time.standing', 'standing pose');
   drawPreview();
 }
 
@@ -579,10 +611,19 @@ function applyLiveBody() {
     else { const r = ratios(Core.targets(bodyCoords(), S.cfg.laws), S.t0); eng.setBody(r.q, r.e); }
     eng.__bodyKey = JSON.stringify(bodyCoords());
     $('notice').hidden = true;
-  } catch (err) { showNotice('This body could not be built in the simulator: ' + ((err && err.message) || err)); }
+  } catch (err) { showNotice('notice.bodyBuild', 'This body could not be built in the simulator: {err}', { err: (err && err.message) || err }); }
 }
-function liveNote(t) { const e = $('liveNote'); e.textContent = t || ''; e.hidden = !t; }
-function showNotice(t) { $('noticeText').textContent = t; $('notice').hidden = false; }
+// Notices remember their key so a language switch can retranslate them.
+function liveNote(key, en, params) {
+  const e = $('liveNote'), s = key ? tr(key, en, params) : '';
+  S.liveNoteArgs = key ? [key, en, params] : null;
+  e.textContent = s; e.hidden = !s;
+}
+function showNotice(key, en, params) {
+  S.noticeArgs = [key, en, params];
+  $('noticeText').textContent = tr(key, en, params);
+  $('notice').hidden = false;
+}
 
 // The loading screen over the stage (#boot), or the small chip when SOFT.
 const Boot = {
@@ -591,14 +632,17 @@ const Boot = {
     if (SOFT) { this.t0 = Date.now(); this.shown = true; $('loadChip').hidden = false; this.progress(0, 0); placeBanners(); return; }
     const e = $('boot'); this.t0 = Date.now(); this.shown = true;
     e.hidden = false; e.classList.remove('out'); e.classList.remove('ready');
-    $('bootTitle').textContent = 'Loading the simulator';
+    $('bootTitle').textContent = tr('boot.title', 'Loading the simulator');
     for (const li of $('bootSteps').children) { li.className = ''; li.lastElementChild.textContent = ''; }
     this.progress(0, 0);
   },
   step(key, state, detail) {
     if (!this.shown) return;
     if (SOFT) {
-      if (key === 'robot' && state === 'on') $('loadChipText').textContent = 'Loading the robot for live simulation' + (S.wantLive ? ' · starts when loaded' : '');
+      if (key === 'robot' && state === 'on') {
+        $('loadChipText').textContent = tr('chip.loadingRobot', 'Loading the robot for live simulation') + (S.wantLive ? tr('chip.startsWhenLoaded', ' · starts when loaded') : '');
+        $('loadChipText').dataset.want = S.wantLive ? '1' : '';
+      }
       return;
     }
     const li = $('bootSteps').querySelector('[data-step="' + key + '"]');
@@ -612,7 +656,8 @@ const Boot = {
     if (SOFT) {
       $('loadChipBar').style.width = (100 * frac).toFixed(1) + '%';
       S.loadPct = Math.round(100 * frac);
-      $('loadChipText').textContent = 'Loading live simulation · ' + Math.round(100 * frac) + ' %' + (S.wantLive ? ' · starts when loaded' : '');
+      $('loadChipText').textContent = tr('chip.loadingPct', 'Loading live simulation · {p} %', { p: Math.round(100 * frac) }) + (S.wantLive ? tr('chip.startsWhenLoaded', ' · starts when loaded') : '');
+      $('loadChipText').dataset.want = S.wantLive ? '1' : '';
       return;
     }
     $('bootProg').style.width = (100 * frac).toFixed(1) + '%';
@@ -628,7 +673,7 @@ const Boot = {
     this.progress(1);
     return new Promise((res) => {
       setTimeout(() => {
-        $('bootTitle').textContent = 'Ready'; e.classList.add('ready');
+        $('bootTitle').textContent = tr('boot.ready', 'Ready'); e.classList.add('ready');
         setTimeout(() => { e.classList.add('out'); this.shown = false; setTimeout(() => { e.hidden = true; }, 750); res(); }, 550);
       }, Math.max(0, 1600 - (Date.now() - this.t0)));
     });
@@ -698,7 +743,7 @@ function liveEngine(base) {
   // non-engine in the cache; drop it so the robot is rebuilt rather than reused.
   if (cached && typeof cached.setClip === 'function') return Promise.resolve(cached);
   if (cached) delete L.engines[base];
-  if (Boot.shown) Boot.step('robot', 'on'); else liveNote('Loading the robot and its reference motions ...');
+  if (Boot.shown) Boot.step('robot', 'on'); else liveNote('livenote.robot', 'Loading the robot and its reference motions ...');
   return liveJson(base).then((j) => {
     // The observation and goal computation is a small graph of its own per robot.
     const u = Core.decodeBytes(j.frontend_onnx_b64);
@@ -716,12 +761,13 @@ function startLive() {
   if (L.busy) { setTimeout(startLive, 30); return; }
   if (!L.index || L.index.bodies.indexOf(S.base) < 0) {
     S.toastOnLive = false;
-    showNotice('Live simulation in the browser is prepared for ' + (L.index ? L.index.bodies.join(', ') : 'no robot') + ' so far. For ' + S.base + ' the recording is available.');
+    showNotice('notice.liveBodies', 'Live simulation in the browser is prepared for {a} so far. For {b} the recording is available.',
+      { a: L.index ? L.index.bodies.join(', ') : tr('notice.liveBodies.none', 'no robot'), b: S.base });
     return;
   }
   if (!liveCan()) {
     S.toastOnLive = false;
-    showNotice('On ' + S.base + ' live simulation follows the mass and motor sliders only. Reset the geometry sliders to run live.');
+    showNotice('notice.massOnly', 'On {base} live simulation follows the mass and motor sliders only. Reset the geometry sliders to run live.', { base: S.base });
     return;
   }
   $('notice').hidden = true;
@@ -731,7 +777,7 @@ function startLive() {
     // A motion this robot has no reference for: carried over from the robot that has it.
     const m = motionOf(S.motion);
     if (S.base !== base || !m || !m.carry || m.carry === base || eng.clips.some((c) => c.clip === m.id)) return eng;
-    if (Boot.shown) Boot.step('robot', 'on'); else liveNote('Retargeting this motion from ' + m.carry + ' to ' + base + ' ...');
+    if (Boot.shown) Boot.step('robot', 'on'); else liveNote('livenote.retarget', 'Retargeting this motion from {a} to {b} ...', { a: m.carry, b: base });
     L.sources = L.sources || {};
     return (L.sources[m.carry] || (L.sources[m.carry] = liveJson(m.carry).then((j) =>
       ({ body: j.body, joints: j.joints, xml: j.xml, qadr: j.qadr, tr: j.tr, q0n: j.q0n, geom: j.geom, clips: j.clips })
@@ -740,18 +786,18 @@ function startLive() {
     Boot.step('robot', 'ok', base);
     return Boot.done().then(() => eng);
   }).then((eng) => {
-    L.loading = false; liveNote('');
+    L.loading = false; liveNote();
     $('liveBtn').classList.remove('cta');
     if (S.base !== base) return;
     let ci = -1;
     eng.clips.forEach((c, i) => { if (c.clip === S.motion) ci = i; });
-    if (ci < 0) { S.toastOnLive = false; showNotice('This motion has no reference prepared for live simulation on ' + base + '.'); return; }
+    if (ci < 0) { S.toastOnLive = false; showNotice('notice.noRef', 'This motion has no reference prepared for live simulation on {base}.', { base }); return; }
     // Guard against a mismatched module load (e.g. a reload mid-rebuild pairing a
     // new page with an old simulator): fail with a clear, fixable message instead
     // of a cryptic "setClip is not a function", and clear the bad cache entry.
     if (typeof eng.setClip !== 'function') {
       delete L.engines[base];
-      throw new Error('the simulator module loaded incompletely. Hard-reload the page (Ctrl+Shift+R) and start live again.');
+      throw new Error(tr('err.module', 'the simulator module loaded incompletely. Hard-reload the page (Ctrl+Shift+R) and start live again.'));
     }
     L.engine = eng; eng.setClip(ci);
     applyLiveBody();
@@ -761,8 +807,8 @@ function startLive() {
     cam.target.x = S.rootScene[0]; cam.target.z = S.rootScene[2];
     setPlaying(true);
     L.rClear = true; // the speed read-out: a new robot or body, the old figure goes
-    if (S.toastOnLive) { S.toastOnLive = false; toast('Now simulating live in your browser'); }
-  }).catch((e) => { S.toastOnLive = false; L.loading = false; liveNote(''); Boot.hide(); fail('Live simulation could not start: ' + ((e && e.message) || e)); });
+    if (S.toastOnLive) { S.toastOnLive = false; toast(tr('toast.live', 'Now simulating live in your browser')); }
+  }).catch((e) => { S.toastOnLive = false; L.loading = false; liveNote(); Boot.hide(); fail(tr('err.liveStart', 'Live simulation could not start: {err}', { err: (e && e.message) || e })); });
 }
 
 // SOFT: download and start the simulator of the robot shown while its
@@ -774,7 +820,7 @@ function softPreload() {
   L.loading = true;
   if (L.mods) Boot.show(); // the libraries are in: the chip shows the robot's own file
   loadLive().then(() => liveEngine(base)).then(() => {
-    L.loading = false; liveNote('');
+    L.loading = false; liveNote();
     return Boot.done();
   }).then(() => {
     if (S.softDone) return;
@@ -783,7 +829,7 @@ function softPreload() {
     // Go now if the visitor asked for live or changed the body; otherwise the
     // chip stays, says when the switch comes and offers to start now.
     if (S.wantLive || S.mode !== 'track') softGo(); else readyChip();
-  }).catch((e) => { L.loading = false; liveNote(''); Boot.hide(); fail('Live simulation could not start: ' + ((e && e.message) || e)); });
+  }).catch((e) => { L.loading = false; liveNote(); Boot.hide(); fail(tr('err.liveStart', 'Live simulation could not start: {err}', { err: (e && e.message) || e })); });
 }
 
 function hideReadyChip() {
@@ -794,8 +840,8 @@ function hideReadyChip() {
 
 function wantLive() {
   S.wantLive = true;
-  const t = $('loadChipText');
-  if (!$('loadChip').hidden && !/starts when loaded/.test(t.textContent)) t.textContent += ' · starts when loaded';
+  const el = $('loadChipText');
+  if (!$('loadChip').hidden && el.dataset.want !== '1') { el.textContent += tr('chip.startsWhenLoaded', ' · starts when loaded'); el.dataset.want = '1'; }
 }
 
 function readyChip() {
@@ -813,13 +859,14 @@ function readyTick() {
   const clip = recOf(S.motion);
   let left = null;
   if (Tour.on) {
-    if (S.readyLeft !== 'tour') { S.readyLeft = 'tour'; $('loadChipText').textContent = 'Live simulation ready'; }
+    if (S.readyLeft !== 'tour') { S.readyLeft = 'tour'; $('loadChipText').textContent = tr('chip.ready', 'Live simulation ready'); }
     return;
   }
   if (S.playing && clip) left = Math.max(0, Math.ceil((clip.n - 1 - S.frame) / S.roll.fps / S.speed + 1 - S.hold));
   if (left === S.readyLeft) return;
   S.readyLeft = left;
-  $('loadChipText').textContent = 'Live simulation ready' + (left === null ? '' : (window.innerWidth < 600 ? ' · starts in ' : ' · starts when this motion ends, in ') + left + ' s');
+  $('loadChipText').textContent = tr('chip.ready', 'Live simulation ready') + (left === null ? '' :
+    (window.innerWidth < 600 ? tr('chip.startsIn', ' · starts in {n} s', { n: left }) : tr('chip.startsAtEnd', ' · starts when this motion ends, in {n} s', { n: left })));
 }
 
 function softGo() {
@@ -860,7 +907,7 @@ function liveRate() {
   const fresh = L.rEng !== eng || L.rfl === undefined || f < L.rfl || L.rStale;
   if (L.rClear || L.rEng !== eng) {
     L.rClear = false; L.rWarm = true;
-    $('liveBadgeText').textContent = 'Live simulation in your browser';
+    $('liveBadgeText').textContent = tr('badge.text', 'Live simulation in your browser');
   }
   L.rEng = eng; L.rfl = f; L.rStale = false;
   if (fresh || eng.done || !S.playing) { L.rf0 = f; L.rt0 = now; return; }
@@ -868,8 +915,8 @@ function liveRate() {
   const r = (f - L.rf0) / 50 / ((now - L.rt0) / 1000) / S.speed, p = $('livePill');
   L.rf0 = f; L.rt0 = now;
   if (L.rWarm) { L.rWarm = false; return; }
-  if (p) p.textContent = 'Live: simulated in this tab' + (r < 0.95 ? ', ' + fmt(r, r < 0.1 ? 2 : 1) + '× real time on this computer' : '');
-  $('liveBadgeText').textContent = 'Live simulation in your browser' + (r < 0.95 ? ' · ' + fmt(r, r < 0.1 ? 2 : 1) + '× real time' : '');
+  if (p) p.textContent = r < 0.95 ? tr('pill.liveSlow', 'Live: simulated in this tab, {r}× real time on this computer', { r: fmt(r, r < 0.1 ? 2 : 1) }) : tr('pill.live', 'Live: simulated in this tab');
+  $('liveBadgeText').textContent = tr('badge.text', 'Live simulation in your browser') + (r < 0.95 ? tr('badge.slow', ' · {r}× real time', { r: fmt(r, r < 0.1 ? 2 : 1) }) : '');
 }
 
 // The simulator's state now, copied: the drawn links and, with the monitor on,
@@ -902,13 +949,14 @@ function liveReadouts() {
   if (S.monitor) stage.monitorTrace(eng, fmt);
   $('scrub').max = c.frames - 1;
   $('scrub').value = eng.f;
-  $('time').textContent = fmt(eng.f / 50, 2) + ' / ' + fmt((c.frames - 1) / 50, 2) + ' s';
+  $('time').textContent = fmt(eng.f / 50, 2) + ' / ' + fmt((c.frames - 1) / 50, 2) + tr('unit.s', ' s');
   const hud = $('liveHud');
   if (hud && eng.ms.n) {
-    hud.textContent = 'joints ' + fmt(eng.jointError() * 57.2958, 1) + ' deg off the reference, pelvis height error ' + fmt(eng.err[0] * 100, 1) + ' cm, ' + fmt((eng.ms.frontend + eng.ms.policy + eng.ms.physics) / eng.ms.n, 1) + ' ms per step' +
-      (eng.failed >= 0 ? ', failed at ' + fmt(eng.failed / 50, 2) + ' s' + (eng.selfDeeper > 0.02 ? ' (links of this body overlap by ' + fmt(1000 * eng.selfDeeper, 0) + ' mm at the start, which alone can make a motion fail)' : '') : '') +
-      (c.carried ? ', reference carried over from ' + c.carried.from + ' in ' + fmt(c.carried.ms / 1000, 2) + ' s' : '') +
-      (c.ik ? ', reference retargeted in ' + fmt(c.ik.ms / 1000, 2) + ' s' : (c.ikError ? ', retargeting failed (simple refit used)' : ''));
+    hud.textContent = tr('hud.main', 'joints {deg} deg off the reference, pelvis height error {cm} cm, {ms} ms per step',
+      { deg: fmt(eng.jointError() * 57.2958, 1), cm: fmt(eng.err[0] * 100, 1), ms: fmt((eng.ms.frontend + eng.ms.policy + eng.ms.physics) / eng.ms.n, 1) }) +
+      (eng.failed >= 0 ? tr('hud.failed', ', failed at {t} s', { t: fmt(eng.failed / 50, 2) }) + (eng.selfDeeper > 0.02 ? tr('hud.overlap', ' (links of this body overlap by {mm} mm at the start, which alone can make a motion fail)', { mm: fmt(1000 * eng.selfDeeper, 0) }) : '') : '') +
+      (c.carried ? tr('hud.carried', ', reference carried over from {from} in {s} s', { from: c.carried.from, s: fmt(c.carried.ms / 1000, 2) }) : '') +
+      (c.ik ? tr('hud.ik', ', reference retargeted in {s} s', { s: fmt(c.ik.ms / 1000, 2) }) : (c.ikError ? tr('hud.ikFail', ', retargeting failed (simple refit used)') : ''));
     hud.className = 'pill' + (eng.failed >= 0 ? ' bad' : '');
   }
 }
@@ -929,7 +977,7 @@ function tickLive(dt) {
   const run = (k) => k ? eng.step().then(() => run(k - 1)) : Promise.resolve();
   run(n)
     .then(() => { L.busy = false; if (S.mode === 'live' && L.engine === eng) drawLive(); })
-    .catch((e) => { L.busy = false; setPlaying(false); fail('Live simulation stopped: ' + ((e && e.message) || e)); });
+    .catch((e) => { L.busy = false; setPlaying(false); fail(tr('err.liveStop', 'Live simulation stopped: {err}', { err: (e && e.message) || e })); });
 }
 
 // The screen shows the pose between buf[0] and buf[1], alpha of the way. The
@@ -959,7 +1007,7 @@ function tickLiveSmooth(dt) {
       if (L.buf === buf && !eng.done && buf.length < want && !L.pendingBody) return run();
     });
     run().then(() => { L.busy = false; })
-      .catch((e) => { L.busy = false; setPlaying(false); fail('Live simulation stopped: ' + ((e && e.message) || e)); });
+      .catch((e) => { L.busy = false; setPlaying(false); fail(tr('err.liveStop', 'Live simulation stopped: {err}', { err: (e && e.message) || e })); });
   }
 }
 
@@ -978,13 +1026,13 @@ function startTrack() {
       }
       startLive(); return;
     }
-    showNotice('This motion has no stored recording. Press "Launch live simulation" to simulate it in your browser.');
+    showNotice('notice.noRec', 'This motion has no stored recording. Press "Launch live simulation" to simulate it in your browser.');
     S.mode = 'preview'; refreshBody(); drawPreview();
     return;
   }
   if (!isReal()) {
-    showNotice('The recording exists for the original robot only. ' + (liveCan() ? 'Press "Launch live simulation" to simulate this body in your browser.' :
-      (hasLive() ? 'On this robot, changed proportions are a shape preview only.' : 'On this robot, a changed body is a shape preview only.')));
+    showNotice('notice.recOriginal', 'The recording exists for the original robot only. {rest}', { rest: liveCan() ? tr('notice.pressLive', 'Press "Launch live simulation" to simulate this body in your browser.') :
+      (hasLive() ? tr('notice.geomPreview', 'On this robot, changed proportions are a shape preview only.') : tr('notice.bodyPreview', 'On this robot, a changed body is a shape preview only.')) });
     return;
   }
   $('notice').hidden = true;
@@ -1025,7 +1073,7 @@ function selectBase(base, autoplay) {
     cam.target.set(S.rootScene[0], 1.2 * S.realRoot, S.rootScene[2]); cam.jump = true;
     if (autoplay && !reduce) startTrack(); else toPreview();
     if (SOFT && !S.softDone && S.live.index && S.liveReady !== base) { hideReadyChip(); autoLive(S.live.index); }
-  }).catch((e) => { fail('Could not load robot ' + base + ': ' + e.message); });
+  }).catch((e) => { fail(tr('err.robot', 'Could not load robot {base}: {err}', { base, err: e.message })); });
 }
 
 /* ---------------- loop ---------------- */
@@ -1086,7 +1134,7 @@ async function exportEngine() {
   const live = S.live.engine;
   if (live && live.__base === S.base && live.__bodyKey === key) return live;
   if (S.exportEng && S.exportEng.__key === key && S.exportEng.__base === S.base) return S.exportEng;
-  if (!S.live.index) throw new Error('the live simulation index did not load');
+  if (!S.live.index) throw new Error(tr('err.liveIndex', 'the live simulation index did not load'));
   await loadLive();
   const j = await liveJson(S.base);
   const L = S.live;
@@ -1130,7 +1178,12 @@ const exportCtx = { S, motionOf, motionsHere, recOf, isReal, bodyCoords, engine:
 function splitLayout() {
   const app = document.querySelector('.app'), dock = document.querySelector('.dock');
   const mk = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
-  const sec = (label, nodes) => { const d = mk('section', 'esec'); if (label) d.appendChild(mk('div', 'eyebrow elab', label)); nodes.forEach((n) => d.appendChild(n)); return d; };
+  const sec = (label, nodes, key) => {
+    const d = mk('section', 'esec');
+    if (label) { const lb = mk('div', 'eyebrow elab', label); if (key) lb.setAttribute('data-i18n', key); d.appendChild(lb); }
+    nodes.forEach((n) => d.appendChild(n));
+    return d;
+  };
   app.classList.add('split');
   const viewer = mk('section', 'viewer'); viewer.setAttribute('aria-label', 'Viewer');
   app.insertBefore(viewer, document.querySelector('.stagewrap'));
@@ -1139,21 +1192,21 @@ function splitLayout() {
   viewer.appendChild($('status'));
   const bar = dock.querySelector('.bar'); viewer.appendChild(bar);
   bar.appendChild($('exportPop')); // the export popover opens above the bar here
-  $('liveBtn').textContent = 'Live simulation'; $('trackBtn').textContent = 'Recording';
-  $('liveBtn').title = 'The policy moves the robot here and now, in this tab';
-  $('trackBtn').title = 'A recording of the original robot made in our simulation';
+  $('liveBtn').textContent = tr('split.live', 'Live simulation'); $('trackBtn').textContent = tr('split.track', 'Recording');
+  $('liveBtn').title = tr('split.live.title', 'The policy moves the robot here and now, in this tab');
+  $('trackBtn').title = tr('split.track.title', 'A recording of the original robot made in our simulation');
   $('liveBtn').classList.add('seg'); $('trackBtn').classList.add('seg');
   const tog = (ids) => { const d = mk('div', 'etog'); ids.forEach((id) => d.appendChild($(id))); return d; };
   const ed = mk('aside', 'editor card'); ed.setAttribute('aria-label', 'Editor');
-  const tabs = mk('div', 'etabs', '<button type="button" role="tab" data-tab="body" aria-selected="true">Body</button><button type="button" role="tab" data-tab="motion" aria-selected="false">Motion</button>');
+  const tabs = mk('div', 'etabs', '<button type="button" role="tab" data-tab="body" aria-selected="true" data-i18n="tab.body">Body</button><button type="button" role="tab" data-tab="motion" aria-selected="false" data-i18n="tab.motion">Motion</button>');
   tabs.id = 'etabs'; tabs.setAttribute('role', 'tablist');
   const pb = mk('div', 'epane'), pm = mk('div', 'epane');
   pb.id = 'paneBody'; pm.id = 'paneMotion';
   pb.setAttribute('role', 'tabpanel'); pm.setAttribute('role', 'tabpanel'); pm.hidden = true;
   $('baseBtn').hidden = true;
-  pb.appendChild(sec('Robot', [$('bases')]));
+  pb.appendChild(sec('Robot', [$('bases')], 'sec.robot'));
   pb.appendChild(sec('', [$('presets')]));
-  pb.appendChild(sec('Body part', [$('parts'), document.querySelector('.side')]));
+  pb.appendChild(sec('Body part', [$('parts'), document.querySelector('.side')], 'part.eyebrow'));
   pb.appendChild(tog(['massBtn', 'heavyBtn']));
   pm.appendChild(sec('', [dock.querySelector('.motionrow')]));
   pm.appendChild(tog(['monBtn', 'avoidBtn', 'smoothBtn']));
@@ -1183,6 +1236,48 @@ function setTab(t) {
   } else $(t === 'body' ? 'paneBody' : 'paneMotion').scrollTop = 0;
 }
 
+/* ---------------- interface language ---------------- */
+
+// Re-render every piece of text the page owns, without a reload. The static
+// HTML goes through applyStatic; the rest is redrawn from state.
+function refreshLangTexts() {
+  $('langBtn').textContent = getLang() === 'zh' ? 'EN' : '中文';
+  $('langBtn').title = tr('lang.title', 'Switch to Chinese');
+  setSkin(document.documentElement.getAttribute('data-skin') || 'studio');
+  setSmooth(S.smooth); setAvoid(S.avoid); setHeavy(S.heavy);
+  setMassView(S.showMass); setMonitor(S.monitor);
+  setPlaying(S.playing);
+  $('liveBtn').textContent = SPLIT ? tr('split.live', 'Live simulation') : tr('btn.live', 'Launch live simulation');
+  $('trackBtn').textContent = SPLIT ? tr('split.track', 'Recording') : tr('btn.track', 'Play the recording');
+  if (SPLIT) {
+    $('liveBtn').title = tr('split.live.title', 'The policy moves the robot here and now, in this tab');
+    $('trackBtn').title = tr('split.track.title', 'A recording of the original robot made in our simulation');
+  }
+  $('liveBadgeText').textContent = tr('badge.text', 'Live simulation in your browser');
+  if (S.cfg && S.model) {
+    renderParts(); renderGroups();
+    for (const c of $('groups').children) c.hidden = c.getAttribute('data-part') !== S.part;
+    syncSliders();
+    drawMotions();
+    refreshBody();
+    $('rangeNote').textContent = rangeNoteText();
+    if (S.noticeArgs && !$('notice').hidden) $('noticeText').textContent = tr.apply(null, S.noticeArgs);
+    if (S.liveNoteArgs && !$('liveNote').hidden) $('liveNote').textContent = tr.apply(null, S.liveNoteArgs);
+    if (S.mode === 'track') drawFrame();
+    else if (S.mode === 'live' && S.live.engine && !S.live.editing) liveReadouts();
+    else $('time').textContent = tr('time.standing', 'standing pose');
+    if (Boot.shown) Boot.progress((S.loadPct || 0) / 100);
+    S.readyLeft = undefined; readyTick();
+  }
+  applyStatic();
+}
+
+function initLang() {
+  $('langBtn').addEventListener('click', () => setLang(getLang() === 'zh' ? 'en' : 'zh'));
+  onLang(refreshLangTexts);
+  refreshLangTexts();
+}
+
 /* ---------------- start ---------------- */
 
 // Open into live simulation while the recording plays behind the loading
@@ -1196,7 +1291,8 @@ function autoLive(ix) {
   if (SOFT) softPreload(); else startLive();
 }
 
-try { stage.init(); } catch (e) { fail('This browser could not start the 3D view: ' + e.message); }
+try { stage.init(); } catch (e) { fail(tr('err.3d', 'This browser could not start the 3D view: {err}', { err: e.message })); }
+applyStatic(); // static Chinese before the first fetch, so nothing flashes English
 
 // Theme and skin changes reach the 3D scene too.
 new MutationObserver(() => { stage.applyTheme(); highlight(); stage.resize(); })
@@ -1247,8 +1343,9 @@ getJSON('data/config.json').then((cfg) => {
   const ixP = getJSON('data/live_index.json').then((ix) => { S.live.index = ix; $('liveBtn').hidden = false; return ix; }).catch(() => null);
   wireTour();
   if (SPLIT) splitLayout();
+  initLang();
   return selectBase(cfg.bases[0], true).then(() => { ixP.then(autoLive); tourMaybe(); });
-}).then(() => { requestAnimationFrame(tick); }).catch((e) => { fail('Could not load the page data: ' + e.message); });
+}).then(() => { requestAnimationFrame(tick); }).catch((e) => { fail(tr('err.pageData', 'Could not load the page data: {err}', { err: e.message })); });
 
 // A small hook for automated checks.
 window.demoHook = {

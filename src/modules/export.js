@@ -5,6 +5,7 @@
 // live-only or edited bodies come from the reference the simulator tracks.
 
 import { frameQpos } from './kinematics.js';
+import { t as tr, motionLabel } from './i18n.js';
 
 const J = 29;
 const r6 = (x) => Math.round(x * 1e6) / 1e6;
@@ -69,7 +70,7 @@ export async function buildExport(ctx, which, onProgress) {
   for (let k = 0; k < list.length; k++) {
     const m = list[k];
     if (!m) continue;
-    if (onProgress) onProgress(k + 1, list.length, m.label);
+    if (onProgress) onProgress(k + 1, list.length, motionLabel(m));
     const rec = ctx.recOf(m.id);
     let frames, fps, source;
     if (ctx.isReal() && rec) {
@@ -165,21 +166,21 @@ export function wireExportUI(ctx) {
     if (!b || b.disabled) return;
     const [which, fmt] = b.getAttribute('data-export').split(':');
     setBusy(true);
-    note.textContent = 'Preparing export…';
+    note.textContent = tr('export.preparing', 'Preparing export…');
     try {
       const payload = await buildExport(ctx, which, (k, n, label) => {
-        note.textContent = 'Exporting ' + k + ' / ' + n + ' · ' + label + '…';
+        note.textContent = tr('export.progress', 'Exporting {k} / {n} · {label}…', { k, n, label });
       });
-      if (!payload) { note.textContent = 'Nothing to export.'; setBusy(false); return; }
+      if (!payload) { note.textContent = tr('export.nothing', 'Nothing to export.'); setBusy(false); return; }
       const robot = ctx.S.base;
       const stem = which === 'one'
         ? 'byor_' + robot + '_' + ctx.S.motion
         : 'byor_' + robot + '_all_motions';
       if (fmt === 'json') download(stem + '.json', toJSON(payload), 'application/json');
       else download(stem + '.csv', toCSV(payload, which), 'text/csv');
-      note.textContent = 'Downloaded ' + stem + '.' + fmt;
+      note.textContent = tr('export.done', 'Downloaded {name}', { name: stem + '.' + fmt });
     } catch (err) {
-      note.textContent = 'Export failed: ' + ((err && err.message) || err);
+      note.textContent = tr('export.failed', 'Export failed: {err}', { err: (err && err.message) || err });
     }
     setBusy(false);
   });
